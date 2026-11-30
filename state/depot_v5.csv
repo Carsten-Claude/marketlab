@@ -1,4 +1,4 @@
 ticker,name,entry_date,entry_price,stop,exit_date,exit_price,exit_reason
 MSFT,Microsoft Corporation,2026-11-26,489.92999267578125,437.4026199474738,,,
-NTAP,"NetApp, Inc.",2026-11-26,165.0,139.0735250125421,,,
-URI,"United Rentals, Inc.",2026-11-26,1015.719970703125,868.924658384932,,,
+NTAP,"NetApp, Inc.",2026-11-26,165.0,139.0735250125421,2026-11-27,172.6699981689453,Einstiegssignal beendet (Fünftel oder Aufwärtstrend fehlt)
+URI,"United Rentals, Inc.",2026-11-26,1015.719970703125,868.924658384932,2026-11-27,1042.3499755859375,Einstiegssignal beendet (Fünftel oder Aufwärtstrend fehlt)
