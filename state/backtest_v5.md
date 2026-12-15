@@ -1,34 +1,34 @@
 # Rückrechnung Modellversion 5
 
-Universum 486 Titel mit Analystendaten · Lern-/Testgrenze 2025-05-28 · Ende 2026-09-04 · F5-Grenze Kurspotenzial +1,29 % (8 Wochen)
+Universum 481 Titel mit Analystendaten · Lern-/Testgrenze 2025-06-16 · Ende 2026-10-06 · F5-Grenze Kurspotenzial +1,35 % (8 Wochen)
 
-Regeln: R0 V4-nah · R4 V4-nah+Sperre · R6 V4-nah+Sperre+Fix · R2 A+B+Sperre (V5) · R5 A+B+Sperre+Fix (V5.1) · R3 Referenz: feste Haltedauer
+Regeln: R0 V4-nah · R4 V4-nah+Sperre (V5) · R7 V5 + Puffer F4 · R8 V5 + Puffer F4 + Trendpuffer · R2 A+B+Sperre · R3 Referenz: feste Haltedauer
 
 
 ## Testzeitraum
 
 | Regel | Vorsprung p. a. (Depot) | ± | t | nach Kosten | Trades/Jahr | Ø Haltedauer (Tage) | Treffer je Trade | Hin-und-Her/Jahr | Kosten Hin-und-Her | Ø Positionen | Max. Rückgang Depot |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| R0 V4-nah | +25,5 % | +14,2 % | 1,8 | +21,3 % | 163 | 12,0 | 56% | 38,6 | +197,0 % | 7,8 | -12,3 % |
-| R4 V4-nah+Sperre | +26,8 % | +14,8 % | 1,8 | +23,2 % | 133 | 14,1 | 63% | 12,9 | +114,8 % | 7,4 | -13,1 % |
-| R6 V4-nah+Sperre+Fix | +25,7 % | +15,7 % | 1,6 | +22,2 % | 129 | 14,2 | 64% | 11,4 | +95,7 % | 7,3 | -14,6 % |
-| R2 A+B+Sperre (V5) | +22,6 % | +12,7 % | 1,8 | +21,5 % | 73 | 46,3 | 38% | 6,8 | +62,9 % | 13,4 | -13,2 % |
-| R5 A+B+Sperre+Fix (V5.1) | +22,4 % | +13,8 % | 1,6 | +21,3 % | 71 | 44,9 | 38% | 6,1 | +63,3 % | 12,7 | -14,6 % |
-| R3 Referenz: feste Haltedauer | +17,6 % | +10,6 % | 1,7 | +16,2 % | 102 | 35,9 | 54% | 23,5 | +53,9 % | 14,6 | -11,5 % |
+| R0 V4-nah | +52,8 % | +18,7 % | 2,8 | +48,4 % | 186 | 11,4 | 59% | 44,9 | +245,4 % | 8,4 | -15,7 % |
+| R4 V4-nah+Sperre (V5) | +57,0 % | +20,3 % | 2,8 | +53,2 % | 150 | 13,4 | 67% | 14,0 | +132,0 % | 8,0 | -15,8 % |
+| R7 V5 + Puffer F4 | +45,2 % | +16,0 % | 2,8 | +43,3 % | 97 | 26,4 | 47% | 11,8 | +108,8 % | 10,1 | -14,9 % |
+| R8 V5 + Puffer F4 + Trendpuffer | +42,0 % | +15,7 % | 2,7 | +40,3 % | 91 | 29,4 | 53% | 6,6 | +75,3 % | 10,6 | -14,5 % |
+| R2 A+B+Sperre | +40,9 % | +16,2 % | 2,5 | +39,9 % | 77 | 47,7 | 38% | 8,8 | +81,5 % | 14,6 | -15,5 % |
+| R3 Referenz: feste Haltedauer | +41,9 % | +12,4 % | 3,4 | +40,5 % | 111 | 37,2 | 60% | 23,6 | +86,6 % | 16,3 | -12,9 % |
 
-Ausstiegsgründe: R0: Signal beendet 204, offen am Ende 7, Stopp 4, Ausstiegssignal 1 · R4: Signal beendet 165, offen am Ende 6, Stopp 5 · R6: Signal beendet 160, offen am Ende 6, Stopp 5 · R2: Ausstiegssignal 51, Signal beendet 24, offen am Ende 17, Stopp 4 · R5: Ausstiegssignal 48, Signal beendet 25, offen am Ende 17, Stopp 4 · R3: Haltedauer 106, offen am Ende 29
+Ausstiegsgründe: R0: Signal beendet 238, offen am Ende 8, Stopp 4, Ausstiegssignal 2 · R4: Signal beendet 192, offen am Ende 7, Stopp 5 · R7: Signal beendet 118, offen am Ende 9, Stopp 4 · R8: Ausstiegssignal 58, Signal beendet 51, offen am Ende 10, Stopp 4 · R2: Ausstiegssignal 61, Signal beendet 25, offen am Ende 15, Stopp 4 · R3: Haltedauer 130, offen am Ende 20
 
 ## Gesamt
 
 | Regel | Vorsprung p. a. (Depot) | ± | t | nach Kosten | Trades/Jahr | Ø Haltedauer (Tage) | Treffer je Trade | Hin-und-Her/Jahr | Kosten Hin-und-Her | Ø Positionen | Max. Rückgang Depot |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| R0 V4-nah | +24,5 % | +7,3 % | 3,4 | +21,7 % | 257 | 18,3 | 53% | 86,3 | +1041,6 % | 18,7 | -27,7 % |
-| R4 V4-nah+Sperre | +24,4 % | +7,4 % | 3,3 | +22,1 % | 202 | 22,2 | 58% | 29,1 | +671,2 % | 17,8 | -27,8 % |
-| R6 V4-nah+Sperre+Fix | +21,9 % | +8,1 % | 2,7 | +19,8 % | 189 | 23,4 | 60% | 23,7 | +574,9 % | 17,6 | -31,0 % |
-| R2 A+B+Sperre (V5) | +18,6 % | +6,0 % | 3,1 | +17,9 % | 104 | 71,6 | 33% | 16,9 | +438,8 % | 29,5 | -24,5 % |
-| R5 A+B+Sperre+Fix (V5.1) | +18,3 % | +6,4 % | 2,8 | +17,6 % | 98 | 74,7 | 35% | 14,8 | +406,1 % | 28,9 | -26,1 % |
-| R3 Referenz: feste Haltedauer | +17,9 % | +5,7 % | 3,2 | +16,6 % | 181 | 39,2 | 55% | 61,0 | +462,4 % | 28,2 | -26,8 % |
+| R0 V4-nah | +34,2 % | +8,5 % | 4,0 | +31,3 % | 268 | 17,8 | 54% | 87,3 | +1078,4 % | 18,9 | -27,5 % |
+| R4 V4-nah+Sperre (V5) | +35,4 % | +9,0 % | 3,9 | +33,1 % | 212 | 21,4 | 60% | 28,8 | +672,3 % | 18,0 | -27,7 % |
+| R7 V5 + Puffer F4 | +28,3 % | +7,4 % | 3,8 | +27,1 % | 124 | 43,7 | 39% | 22,3 | +590,4 % | 21,5 | -28,2 % |
+| R8 V5 + Puffer F4 + Trendpuffer | +28,0 % | +7,1 % | 3,9 | +27,0 % | 114 | 49,2 | 42% | 15,7 | +453,1 % | 22,3 | -25,6 % |
+| R2 A+B+Sperre | +24,5 % | +7,1 % | 3,5 | +23,8 % | 106 | 71,1 | 35% | 17,2 | +455,5 % | 30,0 | -24,3 % |
+| R3 Referenz: feste Haltedauer | +22,9 % | +6,2 % | 3,7 | +21,6 % | 186 | 39,5 | 55% | 52,1 | +434,1 % | 29,1 | -26,3 % |
 
-Ausstiegsgründe: R0: Signal beendet 957, Stopp 33, Ausstiegssignal 10, offen am Ende 7 · R4: Signal beendet 749, Stopp 34, offen am Ende 6, Ausstiegssignal 3 · R6: Signal beendet 697, Stopp 35, offen am Ende 6, Ausstiegssignal 2 · R2: Ausstiegssignal 292, Signal beendet 77, Stopp 20, offen am Ende 18 · R5: Ausstiegssignal 265, Signal beendet 78, Stopp 21, offen am Ende 18 · R3: Haltedauer 681, offen am Ende 29
+Ausstiegsgründe: R0: Signal beendet 1011, Stopp 31, Ausstiegssignal 9, offen am Ende 8 · R4: Signal beendet 795, Stopp 32, offen am Ende 7, Ausstiegssignal 2 · R7: Signal beendet 454, Stopp 25, offen am Ende 9, Ausstiegssignal 2 · R8: Ausstiegssignal 273, Signal beendet 143, Stopp 25, offen am Ende 10 · R2: Ausstiegssignal 303, Signal beendet 83, Stopp 19, offen am Ende 15 · R3: Haltedauer 715, offen am Ende 20
 
 Hin-und-Her: Wiedereinstieg im selben Titel innerhalb von 10 Handelstagen zu höherem Kurs; Kosten = Summe der Mehrpreise. Vorsprung p. a.: gleichgewichtetes Depot der gehaltenen Titel minus Messlatte; Tage ohne Position zählen mit der Messlatte (Vorsprung 0). ± = Standardfehler über Monatsblöcke. Treffer: Anteil der Trades mit Vorsprung ggü. Messlatte im selben Zeitraum. Nach Kosten: 0,2 % je Kauf und Verkauf, umgelegt auf das gleichgewichtete Depot.
