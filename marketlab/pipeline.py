@@ -347,7 +347,14 @@ def run_daily() -> dict:
     dec = [signals.decide(r, cfg["signals"], prev.get(r["ticker"])) for _, r in res.iterrows()]
     res["signal"] = [d["signal"] for d in dec]
     res["reasons"] = [d["reasons"] for d in dec]
+    # Umstellung auf Version 5 (Regel R4) ab Stichtag laut config.yaml; Version 4 läuft danach im Schatten
+    res["signal_v4"] = res["signal"]
+    v5_active = asof >= pd.Timestamp(str(cfg.get("model", {}).get("switch_v5", "2100-01-01")))
+    if v5_active:
+        from . import shadow_v5
+        res = shadow_v5.apply_r4(res)
     res = res.sort_values(["cr", "quality"], ascending=False).reset_index(drop=True)
+    res.attrs["v5_active"] = v5_active
     res["rank"] = np.arange(1, len(res) + 1)
     _save_json("kalman_state.json", kstate)
     _append_log(res, asof)
@@ -359,7 +366,8 @@ def run_daily() -> dict:
     except Exception as exc:  # noqa: BLE001
         log.exception("Schattenbetrieb V5 fehlgeschlagen: %s", exc)
     return {"results": res, "calib": calib, "asof": asof, "cfg": cfg, "track": track, "prev": prev, "depots": depots,
-            "run_date": run_date}
+            "run_date": run_date, "v5_active": v5_active,
+            "prev_shown": _previous_signals(asof, v4=False)}   # Vortagssignale des maßgeblichen Modells (Tagesbrief)
 
 
 def _track_record(close: pd.DataFrame, h: int, universe: list[str]) -> dict:
@@ -402,7 +410,7 @@ def _last(df: pd.DataFrame, tk: str):
     return float(s.iloc[-1]) if len(s) else None
 
 
-def _previous_signals(asof: pd.Timestamp) -> dict:
+def _previous_signals(asof: pd.Timestamp, v4: bool = True) -> dict:
     """Signale des letzten Handelstags vor `asof` (nur aktuelles Modell) – Grundlage der Hysterese."""
     p = os.path.join(STATE, "signal_log.csv")
     if not os.path.exists(p):
@@ -414,16 +422,22 @@ def _previous_signals(asof: pd.Timestamp) -> dict:
     if d.empty:
         return {}
     last = d[d["date"] == d["date"].max()]
-    return dict(zip(last["ticker"], last["signal"]))
+    # Hysterese von Version 4 braucht deren eigene Vortagssignale (ab Umstellung in signal_v4)
+    if v4 and "signal_v4" in last.columns:
+        col = last["signal_v4"].where(last["signal_v4"].notna(), last["signal"])
+    else:
+        col = last["signal"]
+    return dict(zip(last["ticker"], col))
 
 
 def _append_log(res: pd.DataFrame, asof: pd.Timestamp) -> None:
     """Signal-Protokoll für die spätere Erfolgsmessung des Agenten."""
     p = os.path.join(STATE, "signal_log.csv")
     cols = ["rank", "ticker", "signal", "price", "x", "mu", "excess", "sd", "cr", "r1", "r2", "w_analyst", "analyst_method"]
-    cols += ["trend", "quintile", "sector"]          # Messgrößen für die Auswertung (keine Signalwirkung)
+    cols += ["trend", "quintile", "sector", "signal_v4"]   # Messgrößen für die Auswertung (keine Signalwirkung)
     out = res.reindex(columns=cols).copy()
     out["version"] = MODEL_VERSION
+    out["model"] = "V5" if res.attrs.get("v5_active") else "V4"     # maßgebliches Modell dieses Tages
     out.insert(0, "date", str(asof.date()))
     if os.path.exists(p):
         old = pd.read_csv(p)

@@ -58,3 +58,13 @@ R2 +21,5 % / +17,9 %. Fix „Einstieg nach 5 Schlusskursen über GD 200, Pause n
 Version 5 = R4: Einstieg oberstes Analysten-Fünftel + Aufwärtstrend (ohne Schwellen); Ende, sobald Fünftel oder Trend
 fehlen, bei Ausstiegssignal oder Stopp; Wiedereinstiegssperre nach Ausstieg unter GD 200. R2-Positionen archiviert in
 state/depot_v5_r2.csv.
+
+## Erfolgskontrolle 15.12.2026 und Umstellung
+Live V4 (23.10.–11.12.): 21 Positionen, Ø −2,3 % ggü. Watchlist, Treffer 33 %, Ø Haltedauer 4,8 Tage; nach Ausstieg
+−1,6 % (Ausstiege richtig, Einstiege ohne Live-Vorsprung). V5 (R4) seit 26.11.: −1,2 % gegen V4 −2,5 %.
+Pufferregel (R7/R8: Ende erst unter F4) geprüft: −6 bis −10 Prozentpunkte p. a. ggü. R4 – verworfen.
+Rückrechnung absolut stark überhöht (Überlebenden-Verzerrung; +33 bis +53 % p. a. gegenüber negativem Live-Ergebnis):
+nur die Rangfolge der Regeln ist belastbar.
+Entscheidung: Version 5 (R4) maßgeblich ab Kursdatum 31.12.2026 (erster Lauf 04.01.2027, config.yaml model.switch_v5);
+Version 4 läuft danach einen Monat im Schatten (state/depot_v4_shadow.csv). Nächste Erfolgskontrolle Ende Juni 2027:
+Vorsprung ggü. Watchlist nach Kosten, mindestens 100 Trades.

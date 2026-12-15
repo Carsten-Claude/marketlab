@@ -24,6 +24,7 @@ MANUAL = os.path.join(STATE, "depot_manual.csv")
 COLS = ["ticker", "name", "entry_date", "entry_price", "stop", "exit_date", "exit_price", "exit_reason"]
 REQ_COLS = ["requested", "action", "ticker", "issue", "status"]
 REQUESTS = os.path.join(STATE, "depot_requests.csv")
+V4_SHADOW = os.path.join(STATE, "depot_v4_shadow.csv")   # ab Umstellung auf Version 5: Version 4 im Schatten
 TICKER_RE = re.compile(r"^[A-Z0-9][A-Z0-9.\-&=^]{0,19}$")
 
 
@@ -44,7 +45,7 @@ def _save(df: pd.DataFrame, path: str) -> None:
 
 def open_tickers() -> list[str]:
     out = set()
-    for p in (SIGNAL, MANUAL, os.path.join(STATE, "depot_v5.csv")):
+    for p in (SIGNAL, MANUAL, os.path.join(STATE, "depot_v5.csv"), V4_SHADOW):
         d = _load(p, COLS)
         out |= set(d.loc[d["exit_date"].isna(), "ticker"])
     req = _load(REQUESTS, REQ_COLS)
@@ -83,12 +84,9 @@ def _last(close: pd.DataFrame, tk: str):
     return (float(s.iloc[-1]), s.index[-1]) if len(s) else (None, None)
 
 
-def update(res: pd.DataFrame, close: pd.DataFrame, asof: pd.Timestamp) -> dict:
-    today = str(asof.date())
-    info = res.set_index("ticker")
-    sig = _load(SIGNAL, COLS)
-    man = _load(MANUAL, COLS)
-
+def _update_signal_book(book: pd.DataFrame, info: pd.DataFrame, close: pd.DataFrame, today: str, col: str = "signal") -> pd.DataFrame:
+    """Automatisches Depot nach der Signalspalte `col` (Einstieg -> Kauf, sonst Ausbuchung mit Grund)."""
+    sig = book
     # 1) Signal-Depot: Ausbuchungen
     for i, p in sig[sig["exit_date"].isna()].iterrows():
         tk = p["ticker"]
@@ -97,9 +95,9 @@ def update(res: pd.DataFrame, close: pd.DataFrame, asof: pd.Timestamp) -> dict:
         if tk not in info.index:
             reason = "nicht mehr in der Watchlist"
         else:
-            s = info.loc[tk, "signal"]
+            s = info.loc[tk, col]
             if s == "Ausstieg":
-                reason = "Ausstiegssignal: " + "; ".join(info.loc[tk, "reasons"])
+                reason = "Ausstiegssignal: " + "; ".join(info.loc[tk, "reasons_v4" if col == "signal_v4" and "reasons_v4" in info.columns else "reasons"])
             elif price is not None and pd.notna(p["stop"]) and price <= float(p["stop"]):
                 reason = "Stopp erreicht"
             elif s != "Einstieg":
@@ -109,9 +107,25 @@ def update(res: pd.DataFrame, close: pd.DataFrame, asof: pd.Timestamp) -> dict:
 
     # 2) Signal-Depot: neue Einstiegssignale
     held = set(sig.loc[sig["exit_date"].isna(), "ticker"])
-    for tk, r in info[info["signal"] == "Einstieg"].iterrows():
+    for tk, r in info[info[col] == "Einstieg"].iterrows():
         if tk not in held:
             sig.loc[len(sig)] = [tk, r["name"], today, float(r["price"]), r.get("stop"), np.nan, np.nan, np.nan]
+
+    return sig
+
+
+def update(res: pd.DataFrame, close: pd.DataFrame, asof: pd.Timestamp) -> dict:
+    today = str(asof.date())
+    info = res.set_index("ticker")
+    info.attrs["v5_active"] = bool(res.attrs.get("v5_active"))
+    sig = _load(SIGNAL, COLS)
+    man = _load(MANUAL, COLS)
+
+    sig = _update_signal_book(sig, info, close, today)
+    v4s = None
+    if info.attrs.get("v5_active") and "signal_v4" in info.columns:
+        v4s = _update_signal_book(_load(V4_SHADOW, COLS), info, close, today, col="signal_v4")
+        _save(v4s, V4_SHADOW)
 
     # 3) Mein Depot: offene Klick-Anfragen ausführen
     req = _load(REQUESTS, REQ_COLS)
@@ -139,7 +153,8 @@ def update(res: pd.DataFrame, close: pd.DataFrame, asof: pd.Timestamp) -> dict:
     _save(sig, SIGNAL)
     _save(man, MANUAL)
     _save(req, REQUESTS)
-    return {"signal": evaluate(sig, close, res), "manual": evaluate(man, close, res),
+    out_v4 = {"v4_shadow": evaluate(v4s, close, res)} if v4s is not None else {}
+    return {**out_v4, "signal": evaluate(sig, close, res), "manual": evaluate(man, close, res),
             "requests": req.tail(20).to_dict("records")}
 
 

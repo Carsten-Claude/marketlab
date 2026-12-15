@@ -341,8 +341,17 @@ def render(run: dict, path: str | None = None) -> str:
                   f"<details class='sec'><summary>Mein Depot – {depots['manual'].get('n_open', 0)} offen</summary><div class='secin'>"
                   f"<p class='muted small'>Deine Auswahl per Klick. Ausführung zum letzten Schlusskurs; die Buchung erscheint etwa "
                   f"5 Minuten nach dem Bestätigen auf GitHub.</p>{_depot_table(depots['manual'], True)}</div></details>")
+    v4s = depots.get("v4_shadow")
+    if run.get("v5_active") and v4s is not None:
+        st = v4s.get("all"); stm = (depots.get("signal") or {}).get("all")
+        depot_secs += (f"<details class='sec'><summary>Schattenbetrieb Version 4 – {v4s.get('n_open', 0)} offen</summary><div class='secin'>"
+                       f"<p class='small'><b>Version 4 Ø {_pct(st['excess']) if st else '–'} ggü. Watchlist "
+                       f"({v4s.get('n_open', 0) + v4s.get('n_closed', 0)} Positionen) · Signal-Depot (Version 5) Ø "
+                       f"{_pct(stm['excess']) if stm else '–'}</b></p>"
+                       f"<p class='muted small'>Seit der Umstellung auf Version 5 läuft Version 4 einen Monat zum Vergleich mit; "
+                       f"maßgeblich sind die Signale von Version 5.</p>{_depot_table(v4s, False, show_signal=False)}</div></details>")
     v5 = depots.get("v5")
-    if v5:
+    if v5 and not run.get("v5_active"):
         v4p = v5.get("v4_same_period") or {}
         st5, st4 = v5.get("all"), v4p.get("all")
         cmp_ = (f"Seit {pd.Timestamp(v5['start']).strftime('%d.%m.%Y')}: Version 5 Ø {_pct(st5['excess']) if st5 else '–'} ggü. Watchlist "
@@ -363,7 +372,7 @@ def render(run: dict, path: str | None = None) -> str:
                        f"{lock_txt}</p>{_depot_table(v5, False, show_signal=False)}</div></details>")
 
     # ---- Tagesbrief: Veränderungen gegenüber dem Vortag
-    prev = run.get("prev") or {}
+    prev = run.get("prev_shown") or run.get("prev") or {}
     has_prev = bool(prev)
     by_sig = lambda s_: res[res["signal"] == s_]
     ent = by_sig("Einstieg")
@@ -503,7 +512,7 @@ td {{ padding:8px; border-bottom:1px solid var(--grid); vertical-align:top; font
 footer {{ margin-top:32px; color:var(--muted); font-size:12px; }}
 </style></head><body><div class="wrap">
 <h1>MarketLab</h1>
-<p class="sub">Tagesbrief {stamp} · Horizont 8 Wochen</p>
+<p class="sub">Tagesbrief {stamp} · Horizont 8 Wochen · Modell {"Version 5" if run.get("v5_active") else "Version 4"}</p>
 {banner}
 <p class="brief">{brief}</p>
 {action_html}

@@ -130,3 +130,30 @@ def update(res: pd.DataFrame, close: pd.DataFrame, ind: dict, asof: pd.Timestamp
     if os.path.exists(V5_R2):
         out["r2_archive"] = depot.evaluate(depot._load(V5_R2, depot.COLS), close, res)
     return out
+
+
+def apply_r4(res: pd.DataFrame) -> pd.DataFrame:
+    """Ab Umstellung: Version 5 (R4) wird maßgeblich. Ersetzt die Signale, Version-4-Signale bleiben in signal_v4.
+    Einstieg: oberstes Analysten-Fünftel UND Aufwärtstrend, keine Wiedereinstiegssperre aktiv.
+    Ausstieg: Ausstiegsereignis (GD-200-Bruch an 2 Tagen, Todeskreuz). Sonst Halten."""
+    try:
+        locks = json.load(open(LOCKS))
+    except (OSError, ValueError):
+        locks = {}
+    res = res.copy()
+    res["reasons_v4"] = res["reasons"]
+    sig, why = [], []
+    for _, r in res.iterrows():
+        ev = r["events"] if isinstance(r["events"], (list, tuple)) else []
+        if ev:
+            sig.append("Ausstieg"); why.append(list(ev))
+        elif r.get("quintile") == 5 and r.get("trend") == 1 and r["ticker"] not in locks:
+            sig.append("Einstieg"); why.append(["Oberstes Analysten-Fünftel und Aufwärtstrend"])
+        elif r.get("quintile") == 5 and r.get("trend") == 1:
+            sig.append("Halten"); why.append([f"Wiedereinstieg gesperrt seit {locks[r['ticker']]} (5 Schlusskurse über GD 200 nötig)"])
+        else:
+            sig.append("Halten")
+            why.append(["Nicht im obersten Analysten-Fünftel" if r.get("quintile") != 5 else "Aufwärtstrend fehlt (Kurs oder GD 50 unter GD 200)"])
+    res["signal"], res["reasons"] = sig, why
+    res.attrs["v5_active"] = True
+    return res

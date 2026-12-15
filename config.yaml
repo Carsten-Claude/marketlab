@@ -116,3 +116,6 @@ index_sources:
     url: https://en.wikipedia.org/wiki/NIFTY_50
     columns: [Symbol]
     suffix: ".NS"
+
+model:
+  switch_v5: "2026-12-31"   # erster Lauf mit Version 5 am 04.01.2027 (Kurse vom 31.12.); ab diesem Kursdatum ist Version 5 (Regel R4) maßgeblich; Version 4 läuft im Schatten

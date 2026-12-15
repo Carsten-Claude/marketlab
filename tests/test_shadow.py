@@ -62,3 +62,18 @@ def test_rule_switch_archives_r2(tmp_path, monkeypatch):
     # zweiter Lauf: kein erneutes Archivieren
     out = shadow_v5.update(_res(0.05), close, ind, idx[-1], RANK, 40)
     assert len(pd.read_csv(shadow_v5.V5_R2)) == 1 and out["n_open"] == 1
+
+
+def test_apply_r4_signals(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    import json
+    json.dump({"BBB": "2026-12-01"}, open(shadow_v5.LOCKS, "w"))
+    res = pd.DataFrame([
+        {"ticker": "AAA", "quintile": 5, "trend": 1, "events": [], "signal": "Halten", "reasons": []},
+        {"ticker": "BBB", "quintile": 5, "trend": 1, "events": [], "signal": "Einstieg", "reasons": []},
+        {"ticker": "CCC", "quintile": 4, "trend": 1, "events": [], "signal": "Einstieg", "reasons": []},
+        {"ticker": "DDD", "quintile": 5, "trend": 1, "events": ["GD-200-Bruch"], "signal": "Halten", "reasons": []},
+    ])
+    out = shadow_v5.apply_r4(res)
+    assert list(out["signal"]) == ["Einstieg", "Halten", "Halten", "Ausstieg"]
+    assert out.attrs["v5_active"] and list(out["reasons_v4"]) == [[], [], [], []]
