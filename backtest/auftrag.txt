@@ -1,1 +1,1 @@
-Rückrechnung V5.1 – Auftrag 2026-11-26 21:01 UTC: R5 (V5.1) und R6 (V4-nah+Fix) neu
+Rückrechnung Puffer – Auftrag 2026-12-15 18:55 UTC: R7 (Puffer F4), R8 (Puffer F4 + Trendpuffer)

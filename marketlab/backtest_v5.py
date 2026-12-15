@@ -13,6 +13,8 @@ Regeln (je Titel höchstens eine Position, Ein-/Ausstieg zum Schlusskurs, gleich
   R3  Referenz   Einstieg wie R1, feste Haltedauer h Tage (prüft die Einstiegsregel allein)
   R5  V5.1       wie R2 mit Fix: Einstieg erst nach 5 Schlusskursen über GD 200; nach Stopp 10 Handelstage Pause
   R6  V4-nah+Fix wie R4 mit demselben Fix
+  R7  V5+Puffer  wie R4, Ende aber erst, wenn das Kurspotenzial unter die F4-Grenze fällt
+  R8  wie R7, Aufwärtstrend nur zum Einstieg nötig (Trend beendet nur über das Ausstiegssignal)
 Für R0–R2 gelten zusätzlich Ausstiegsereignisse (GD-200-Bruch an 2 Tagen, Todeskreuz) und der Stopp.
 Messlatte: gleichgewichtete Rendite aller Titel mit Analystendaten (selbes Universum).
 
@@ -33,11 +35,14 @@ from .data import get_provider
 
 log = logging.getLogger("marketlab.backtest")
 STATE = pipeline.STATE
-RULES = {"R0": "V4-nah", "R4": "V4-nah+Sperre", "R6": "V4-nah+Sperre+Fix", "R2": "A+B+Sperre (V5)",
-         "R5": "A+B+Sperre+Fix (V5.1)", "R3": "Referenz: feste Haltedauer"}
+RULES = {"R0": "V4-nah", "R4": "V4-nah+Sperre (V5)", "R7": "V5 + Puffer F4", "R8": "V5 + Puffer F4 + Trendpuffer",
+         "R2": "A+B+Sperre", "R3": "Referenz: feste Haltedauer"}
+# Puffer (R7, R8): Einstieg in F5, Ende erst, wenn das Kurspotenzial unter die F4-Grenze fällt (F3 oder tiefer).
+# R8 zusätzlich: Aufwärtstrend muss zum Halten nicht bestehen – der Trend beendet die Position nur über das
+# Ausstiegssignal (GD-200-Bruch an 2 Tagen, Todeskreuz).
 # Fix (V5.1): Einstieg erst nach 5 Schlusskursen über GD 200; nach Stopp 10 Handelstage kein Wiedereinstieg
 FIX = ("R5", "R6")
-LOCKED = ("R2", "R4", "R5", "R6")
+LOCKED = ("R2", "R4", "R5", "R6", "R7", "R8")
 HOLD_B = ("R1", "R2", "R5")
 HOLD_V4 = ("R0", "R4", "R6")
 COOLDOWN = 10
@@ -75,7 +80,7 @@ def _panel(obs: pd.DataFrame, close: pd.DataFrame, cut: pd.Timestamp, h: int, cf
     return pA, mean_lt, mean_b, tick
 
 
-def _sim(rule: str, tick, close, ind, pA, mean_lt, mean_b, e4, start, end, h, scfg):
+def _sim(rule: str, tick, close, ind, pA, mean_lt, mean_b, e4, start, end, h, scfg, e3=None):
     trades = []
     held = pd.DataFrame(False, index=close.index, columns=tick)
     n = scfg["gd200_break_days"]
@@ -122,6 +127,10 @@ def _sim(rule: str, tick, close, ind, pA, mean_lt, mean_b, e4, start, end, h, sc
                     reason, cool = "Stopp", i + COOLDOWN
                 elif rule in HOLD_V4 and not (f5 and up):
                     reason = "Signal beendet"
+                elif rule in ("R7", "R8"):
+                    f4p = np.isfinite(pa[i]) and pa[i] >= e3
+                    if not f4p or (rule == "R7" and not up):
+                        reason = "Signal beendet"
                 elif rule in HOLD_B:
                     pa_entry = (lt[i] - np.log(entry)) * h / 252 + mb[i] if np.isfinite(lt[i]) else np.nan
                     if not (np.isfinite(pa_entry) and pa_entry >= e4):
@@ -192,6 +201,7 @@ def run() -> dict:
     end = min(pd.Timestamp(obs["date"].max()), close.index[-1])
     learn_vals = pA.loc[:cut].stack().dropna()
     e4 = float(np.quantile(learn_vals, 0.8))
+    e3 = float(np.quantile(learn_vals, 0.6))
     univ = pA.notna()
     bench_ret = close[tick].pct_change().where(univ).mean(axis=1).fillna(0.0)
     start_all = close.index[260]
@@ -200,7 +210,7 @@ def run() -> dict:
     for label, a, b_ in (("Testzeitraum", cut, end), ("Gesamt", start_all, end)):
         res = {}
         for rule in RULES:
-            t, held = _sim(rule, tick, close, ind, pA, mean_lt, mean_b, e4, a, b_, h, cfg["signals"])
+            t, held = _sim(rule, tick, close, ind, pA, mean_lt, mean_b, e4, a, b_, h, cfg["signals"], e3=e3)
             res[rule] = _stats(t, held, close, tick, a, b_, bench_ret)
         out["periods"][label] = res
         log.info("Rückrechnung %s: %s", label, {k: (v.get("trades"), round(v.get("excess", 0) * 100, 2)) for k, v in res.items()})
