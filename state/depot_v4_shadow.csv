@@ -1,1 +1,4 @@
 ticker,name,entry_date,entry_price,stop,exit_date,exit_price,exit_reason
+MSFT,Microsoft Corporation,2026-12-31,457.30999755859375,406.4172860020216,,,
+ISRG,"Intuitive Surgical, Inc.",2026-12-31,430.44000244140625,381.30602943845497,,,
+JKHY,"Jack Henry & Associates, Inc.",2026-12-31,154.9199981689453,138.45481481758054,,,
